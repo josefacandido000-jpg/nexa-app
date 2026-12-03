@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Nexa — Protótipo</title>
+<style>
+  :root {
+    --bg: #080d0b;
+    --surface: #0f1814;
+    --surface-2: #15221c;
+    --emerald: #10b981;
+    --emerald-bright: #34d399;
+    --emerald-glow: rgba(16, 185, 129, 0.22);
+    --text: #ecfdf5;
+    --muted: #8aa399;
+    --border: rgba(52, 211, 153, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--emerald-bright);
+    box-shadow: 0 0 12px var(--emerald-bright);
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .badge .mic-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+
+  .badge.listening {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--emerald-bright);
+    border-color: var(--emerald-bright);
+    box-shadow: 0 0 14px var(--emerald-glow);
+  }
+
+  .badge.listening .mic-dot {
+    background: var(--emerald-bright);
+    animation: pulseMic 1.2s infinite;
+  }
+
+  .badge.warning {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.45);
+  }
+
+  .badge.warning .mic-dot {
+    background: #fbbf24;
+  }
+
+  @keyframes pulseMic {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.45; }
+  }
+
+  .stage {
+    position: relative;
+    flex: 0 0 42%;
+    background: radial-gradient(circle at top, #11261e 0%, #070c0a 75%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: hidden;
+  }
+
+  video#remoteScreen {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    display: none;
+    background: #000;
+  }
+
+  .stage-placeholder {
+    text-align: center;
+    max-width: 300px;
+  }
+
+  .stage-placeholder p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .call-controls {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 5;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .btn-emerald {
+    background: var(--emerald);
+    color: #04120d;
+  }
+
+  .btn-ghost {
+    background: rgba(15, 24, 20, 0.88);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-active {
+    background: rgba(16, 185, 129, 0.22);
+    color: var(--emerald-bright);
+    outline: 2px solid var(--emerald-bright);
+  }
+
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg);
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .msg {
+    max-width: 82%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .msg.me {
+    align-self: flex-end;
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  .msg .who {
+    font-size: 10.5px;
+    color: var(--emerald-bright);
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+
+  .composer {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--emerald-bright);
+  }
+
+  /* Alça de Puxão + Overlay Esmeralda do Nexa */
+  .pull-handle {
+    position: fixed;
+    right: 0;
+    top: 52%;
+    transform: translateY(-50%);
+    z-index: 30;
+    background: linear-gradient(180deg, #10b981, #059669);
+    color: #03110c;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 14px 7px;
+    border-radius: 14px 0 0 14px;
+    box-shadow: 0 0 22px var(--emerald-glow);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  .nexa-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(92vw, 390px);
+    background: rgba(10, 22, 17, 0.98);
+    backdrop-filter: blur(14px);
+    border-left: 1px solid var(--emerald-bright);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65);
+    z-index: 50;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .nexa-drawer.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-head h2 {
+    font-size: 16px;
+    color: var(--emerald-bright);
+  }
+
+  #btnCloseDrawer {
+    padding: 9px 14px;
+    font-size: 13px;
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--emerald-bright);
+    border: 1px solid var(--emerald-bright);
+    z-index: 60;
+  }
+
+  .live-transcript {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    min-height: 64px;
+    max-height: 110px;
+    overflow-y: auto;
+    white-space: pre-line;
+  }
+
+  .nexa-reply {
+    flex: 1;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <span>NEXA</span>
+  </div>
+  <span class="badge" id="listenBadge">
+    <span class="mic-dot"></span>
+    <span id="listenStatus">Mic desligado</span>
+  </span>
+</header>
+
+<section class="stage">
+  <video id="remoteScreen" autoplay playsinline muted></video>
+  <div class="stage-placeholder" id="stagePlaceholder">
+    <strong>Tela Compartilhada (PC → Celular)</strong>
+    <p>Quando seu amigo compartilhar a tela do PC, ela aparece aqui para você acompanhar ao vivo.</p>
+  </div>
+  <div class="call-controls">
+    <button class="btn-emerald" id="btnShare">Compartilhar Tela (PC)</button>
+    <button class="btn-ghost" id="btnSimScreen">Simular Tela</button>
+    <button class="btn-ghost" id="btnMic">Ativar Mic ("Nexa")</button>
+  </div>
+</section>
+
+<section class="chat-area">
+  <div class="messages" id="messages">
+    <div class="msg">
+      <div class="who">Amigo (PC)</div>
+      Abre a chamada aí, vou compartilhar a tela do projeto para a gente ajustar junto.
+    </div>
+    <div class="msg me">
+      <div class="who">Você (Celular)</div>
+      Beleza! Se pintar dúvida, a gente chama o Nexa ou puxa o painel lateral.
+    </div>
+  </div>
+  <form class="composer" id="chatForm">
+    <input type="text" id="chatInput" placeholder="Escreva uma mensagem ou pergunte algo..." autocomplete="off" />
+    <button type="submit" class="btn-emerald">Enviar</button>
+  </form>
+</section>
+
+<!-- Alça de puxão na lateral -->
+<div class="pull-handle" id="pullHandle" title="Abrir ou fechar o Nexa">PUXAR NEXA</div>
+
+<!-- Overlay do Nexa -->
+<aside class="nexa-drawer" id="nexaDrawer">
+  <div class="drawer-head">
+    <h2>Nexa • Copiloto</h2>
+    <button type="button" id="btnCloseDrawer">Recolher</button>
+  </div>
+
+  <div class="live-transcript" id="transcriptBox">
+    Contexto recente captado aparecerá aqui conforme vocês falam ou enviam mensagens.
+  </div>
+
+  <div class="nexa-reply" id="nexaReply">
+    Estou em modo silencioso até você chamar <strong>"Nexa"</strong> ou puxar este painel. Para fechar, toque em <strong>Recolher</strong> ou diga <strong>"recolher"</strong> / <strong>"fechar"</strong>.
+  </div>
+
+  <div style="display:flex; gap:8px;">
+    <input type="text" id="askInput" placeholder="Perguntar ao Nexa sobre a conversa..." />
+    <button type="button" class="btn-emerald" id="btnAsk">Perguntar</button>
+  </div>
+</aside>
+
+<script>
+  const drawer = document.getElementById("nexaDrawer");
+  const pullHandle = document.getElementById("pullHandle");
+  const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+  const messagesEl = document.getElementById("messages");
+  const chatForm = document.getElementById("chatForm");
+  const chatInput = document.getElementById("chatInput");
+  const transcriptBox = document.getElementById("transcriptBox");
+  const nexaReply = document.getElementById("nexaReply");
+  const askInput = document.getElementById("askInput");
+  const btnAsk = document.getElementById("btnAsk");
+  const btnShare = document.getElementById("btnShare");
+  const btnSimScreen = document.getElementById("btnSimScreen");
+  const btnMic = document.getElementById("btnMic");
+  const listenBadge = document.getElementById("listenBadge");
+  const listenStatus = document.getElementById("listenStatus");
+  const remoteScreen = document.getElementById("remoteScreen");
+  const stagePlaceholder = document.getElementById("stagePlaceholder");
+
+  let contextLog = [
+    "Amigo (PC): Abre a chamada aí, vou compartilhar a tela do projeto para a gente ajustar junto.",
+    "Você (Celular): Beleza! Se pintar dúvida, a gente chama o Nexa ou puxa o painel lateral."
+  ];
+
+  const WAKE_WORD_REGEX = /\b(nexa|alexa|nessa|lexa|nexo|anexa|nex)\b/i;
+  const CLOSE_WORD_REGEX = /\b(recolher|recolha|fechar|fecha|esconder|esconda|minimizar|sair)\b/i;
+
+  function normalizeText(text) {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function matchesWakeWord(text) {
+    return WAKE_WORD_REGEX.test(normalizeText(text));
+  }
+
+  function matchesCloseWord(text) {
+    return CLOSE_WORD_REGEX.test(normalizeText(text));
+  }
+
+  function setMicUI(state, label) {
+    listenBadge.classList.remove("listening", "warning");
+    if (state === "listening") {
+      listenBadge.classList.add("listening");
+    } else if (state === "warning") {
+      listenBadge.classList.add("warning");
+    }
+    listenStatus.textContent = label;
+  }
+
+  function openNexa(reasonText) {
+    drawer.classList.add("open");
+    if (reasonText) {
+      nexaReply.innerHTML = `<strong>Chamado ativado:</strong> ${escapeHtml(reasonText)}<br><br>${buildContextualAnswer(reasonText)}`;
+    }
+  }
+
+  function closeNexa() {
+    drawer.classList.remove("open");
+  }
+
+  function buildContextualAnswer(prompt) {
+    const lastItems = contextLog.slice(-4).join(" | ");
+    return `Analisei o que vocês falaram/escreveram agora (<em>${escapeHtml(lastItems)}</em>).<br><br><strong>Resposta do protótipo:</strong> "${escapeHtml(prompt)}" — quando conectarmos a API do Gemini, esta resposta virá gerada em tempo real com base no áudio e na tela de vocês.`;
+  }
+
+  // Alça lateral alterna abrir/fechar no toque ou clique
+  pullHandle.addEventListener("click", () => {
+    if (drawer.classList.contains("open")) {
+      closeNexa();
+    } else {
+      openNexa("Painel puxado manualmente na tela.");
+    }
+  });
+
+  // Botão Recolher fecha imediatamente
+  btnCloseDrawer.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeNexa();
+  });
+
+  // Chat
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    const div = document.createElement("div");
+    div.className = "msg me";
+    div.innerHTML = `<div class="who">Você (Celular)</div>${escapeHtml(text)}`;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    chatInput.value = "";
+
+    contextLog.push(`Você: ${text}`);
+    transcriptBox.textContent = contextLog.slice(-5).join("\n");
+
+    if (matchesCloseWord(text)) {
+      closeNexa();
+    } else if (matchesWakeWord(text)) {
+      openNexa(text);
+    }
+  });
+
+  btnAsk.addEventListener("click", () => {
+    const q = askInput.value.trim();
+    if (!q) return;
+    askInput.value = "";
+    if (matchesCloseWord(q)) {
+      closeNexa();
+    } else {
+      openNexa(q);
+    }
+  });
+
+  // Compartilhamento de tela real (PC)
+  btnShare.addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      nexaReply.innerHTML = "Seu navegador atual não suporta <code>getDisplayMedia</code> (comum em celulares). Use <strong>Simular Tela</strong> aqui para testar o layout ou abra no PC para transmitir.";
+      openNexa("Teste de compartilhamento de tela");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      remoteScreen.srcObject = stream;
+      remoteScreen.style.display = "block";
+      stagePlaceholder.style.display = "none";
+    } catch (err) {
+      nexaReply.innerHTML = `Transmissão cancelada ou bloqueada (${escapeHtml(err.message)}).`;
+      openNexa("Status da tela compartilhada");
+    }
+  });
+
+  // Simular tela no celular
+  let simActive = false;
+  btnSimScreen.addEventListener("click", () => {
+    simActive = !simActive;
+    if (simActive) {
+      stagePlaceholder.innerHTML = `
+        <strong style="color:var(--emerald-bright)">● Transmitindo Tela do PC (Simulação)</strong>
+        <p>Janela ativa: <code>projeto_nexa.js</code> — 1920x1080 • 60fps</p>
+      `;
+      btnSimScreen.classList.add("btn-active");
+    } else {
+      stagePlaceholder.innerHTML = `
+        <strong>Tela Compartilhada (PC → Celular)</strong>
+        <p>Quando seu amigo compartilhar a tela do PC, ela aparece aqui para você acompanhar ao vivo.</p>
+      `;
+      btnSimScreen.classList.remove("btn-active");
+    }
+  });
+
+  // Escuta de voz em tempo real
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+  let lastLoggedVoice = "";
+
+  btnMic.addEventListener("click", () => {
+    if (!SpeechRecognition) {
+      setMicUI("warning", "Mic sem suporte aqui");
+      nexaReply.innerHTML = "Reconhecimento de voz nativo não disponível neste navegador. Você pode testar chamando <code>Nexa</code> pelo chat ou puxando a alça lateral.";
+      openNexa("Modo de teste sem microfone nativo");
+      return;
+    }
+
+    if (!listening) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "pt-BR";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        listening = true;
+        btnMic.classList.add("btn-active");
+        btnMic.textContent = "Desativar Mic";
+        setMicUI("listening", "Ouvindo você (diga 'Nexa')");
+      };
+
+      recognition.onresult = (event) => {
+        let interimText = "";
+        let finalText = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript.trim();
+          if (event.results[i].isFinal) {
+            finalText += transcript + " ";
+          } else {
+            interimText += transcript + " ";
+          }
+        }
+
+        const spoken = (finalText || interimText).trim();
+        if (!spoken) return;
+
+        const previewLines = contextLog.slice(-4);
+        transcriptBox.textContent = [...previewLines, `Ouvindo agora: "${spoken}"`].join("\n");
+
+        // Prioridade: se pedir para recolher/fechar, fecha; senão, se chamar Nexa, abre
+        if (matchesCloseWord(spoken)) {
+          closeNexa();
+        } else if (matchesWakeWord(spoken)) {
+          openNexa(spoken);
+        }
+
+        if (finalText.trim() && finalText.trim() !== lastLoggedVoice) {
+          lastLoggedVoice = finalText.trim();
+          contextLog.push(`Voz: ${lastLoggedVoice}`);
+          transcriptBox.textContent = contextLog.slice(-5).join("\n");
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          listening = false;
+          btnMic.classList.remove("btn-active");
+          btnMic.textContent = 'Ativar Mic ("Nexa")';
+          setMicUI("warning", "Permissão de mic bloqueada");
+        } else if (event.error === "no-speech") {
+          setMicUI("listening", "Silêncio... ouvindo ('Nexa')");
+        } else {
+          setMicUI("warning", `Aviso mic: ${event.error}`);
+        }
+      };
+
+      recognition.onend = () => {
+        if (listening) {
+          setMicUI("warning", "Reconectando mic...");
+          setTimeout(() => {
+            if (listening) {
+              try { recognition.start(); } catch (_) {}
+            }
+          }, 250);
+        } else {
+          setMicUI("off", "Mic desligado");
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        setMicUI("warning", "Erro ao iniciar mic");
+      }
+    } else {
+      listening = false;
+      btnMic.classList.remove("btn-active");
+      btnMic.textContent = 'Ativar Mic ("Nexa")';
+      setMicUI("off", "Mic desligado");
+      if (recognition) recognition.stop();
+    }
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+</script>
+</body>
+</html>
